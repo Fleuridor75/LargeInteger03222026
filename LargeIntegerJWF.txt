@@ -1,0 +1,167 @@
+#include <iostream>
+#include <string>
+#include <algorithm>
+#include <vector>
+
+class largeIntegers {
+private:
+    std::string number;
+
+public:
+    // Constructor
+    largeIntegers() : number("0") {}
+    largeIntegers(std::string num) : number(num) {}
+
+    // Set method
+    void set(std::string num) {
+        number = num;
+    }
+
+    // Get method
+    std::string get() const {
+        return number;
+    }
+
+    // Print method
+    void print() const {
+        std::cout << number << std::endl;
+    }
+
+    // Addition
+    largeIntegers add(const largeIntegers& other) const {
+        std::string num1 = number;
+        std::string num2 = other.number;
+        std::string result = "";
+        int carry = 0;
+
+        int i = num1.length() - 1;
+        int j = num2.length() - 1;
+
+        while (i >= 0 || j >= 0 || carry) {
+            int digit1 = (i >= 0) ? num1[i] - '0' : 0;
+            int digit2 = (j >= 0) ? num2[j] - '0' : 0;
+
+            int sum = digit1 + digit2 + carry;
+            carry = sum / 10;
+            result += std::to_string(sum % 10);
+
+            i--;
+            j--;
+        }
+
+        std::reverse(result.begin(), result.end());
+        return largeIntegers(result);
+    }
+
+    // Subtraction (assuming this - other >= 0)
+    largeIntegers subtract(const largeIntegers& other) const {
+        std::string num1 = number;
+        std::string num2 = other.number;
+        std::string result = "";
+        int borrow = 0;
+
+        int i = num1.length() - 1;
+        int j = num2.length() - 1;
+
+        while (i >= 0 || j >= 0) {
+            int digit1 = (i >= 0) ? num1[i] - '0' : 0;
+            int digit2 = (j >= 0) ? num2[j] - '0' : 0;
+
+            int diff = digit1 - digit2 - borrow;
+            if (diff < 0) {
+                diff += 10;
+                borrow = 1;
+            } else {
+                borrow = 0;
+            }
+
+            result += std::to_string(diff);
+            i--;
+            j--;
+        }
+
+        std::reverse(result.begin(), result.end());
+
+        // Remove leading zeros
+        size_t start = result.find_first_not_of('0');
+        if (start == std::string::npos) {
+            return largeIntegers("0");
+        }
+        return largeIntegers(result.substr(start));
+    }
+
+    // Multiplication
+    largeIntegers multiply(const largeIntegers& other) const {
+        std::string num1 = number;
+        std::string num2 = other.number;
+        int n = num1.length();
+        int m = num2.length();
+        std::vector<int> product(n + m, 0);
+
+        for (int i = n - 1; i >= 0; i--) {
+            for (int j = m - 1; j >= 0; j--) {
+                int digit1 = num1[i] - '0';
+                int digit2 = num2[j] - '0';
+                int p = digit1 * digit2;
+                int p1 = i + j, p2 = i + j + 1;
+                int sum = p + product[p2];
+
+                product[p2] = sum % 10;
+                product[p1] += sum / 10;
+            }
+        }
+
+        std::string result = "";
+        for (int digit : product) {
+            if (!(result.length() == 0 && digit == 0))
+                result += std::to_string(digit);
+        }
+
+        return (result.length() == 0) ? largeIntegers("0") : largeIntegers(result);
+    }
+
+    // Comparison
+    bool operator>(const largeIntegers& other) const {
+        if (number.length() > other.number.length()) return true;
+        if (number.length() < other.number.length()) return false;
+        return number > other.number;
+    }
+
+    bool operator<(const largeIntegers& other) const {
+        if (number.length() < other.number.length()) return true;
+        if (number.length() > other.number.length()) return false;
+        return number < other.number;
+    }
+
+    bool operator==(const largeIntegers& other) const {
+        return number == other.number;
+    }
+};
+
+int main() {
+    largeIntegers num1("123456789987654321");
+    largeIntegers num2("987654321123456789");
+
+    std::cout << "Number 1: ";
+    num1.print();
+    std::cout << "Number 2: ";
+    num2.print();
+
+    largeIntegers sum = num1.add(num2);
+    std::cout << "Sum: ";
+    sum.print();
+
+    largeIntegers diff = num2.subtract(num1);
+    std::cout << "Difference (num2 - num1): ";
+    diff.print();
+
+    largeIntegers product = num1.multiply(num2);
+    std::cout << "Product: ";
+    product.print();
+
+    std::cout << "Number 1 > Number 2: " << (num1 > num2) << std::endl;
+    std::cout << "Number 1 < Number 2: " << (num1 < num2) << std::endl;
+    std::cout << "Number 1 == Number 2: " << (num1 == num2) << std::endl;
+
+    return 0;
+}
